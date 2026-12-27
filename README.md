@@ -147,16 +147,19 @@ jupyter nbconvert --to notebook --execute --inplace Financial_Analytics_Topic6_A
 
 ---
 
-## 12. Screenshots
+## 12. Screenshots (PC & Mobile Optimised)
 
-### Executive Overview (Page A)
+### Executive Overview (Desktop BI Terminal)
 ![Executive Overview](assets/dashboard_executive_overview.png)
 
-### RBI Monetary Policy Analysis (Page B)
-![RBI Policy Analysis](assets/dashboard_rbi_policy.png)
+### Interactive Bank Scorecard (Inline Sparklines & CASA Progress Bars)
+![Bank Scorecard](assets/dashboard_bank_comparison.png)
 
-### Statistical Research & Econometrics (Page F)
-![Statistical Research](assets/dashboard_statistical_research.png)
+### Public vs Private Sector Spread & Risk–Reaction Quadrant
+![PSB vs Private](assets/dashboard_psb_private.png)
+
+### Mobile Phone View (`390×844` — 2×2 KPI Grid & Zoom-Locked Charts)
+![Mobile Overview](assets/dashboard_mobile_overview.png)
 
 ---
 

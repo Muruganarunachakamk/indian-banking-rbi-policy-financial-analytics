@@ -181,6 +181,19 @@ def compute_returns_on_nifty_calendar(prices_raw: pd.DataFrame, active_banks: li
     return prices_on_calendar, returns, trading_calendar, non_nifty_dates_count, cleaning_log
 
 
+def _fast_ols(X_no_const: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
+    """Exact OLS with intercept via lstsq; returns (params_with_const, r_squared)."""
+    ones = np.ones((len(y), 1), dtype=float)
+    X = np.hstack([ones, X_no_const])
+    params, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    resid = y - X @ params
+    ss_res = float(np.dot(resid, resid))
+    y_centered = y - float(np.mean(y))
+    ss_tot = float(np.dot(y_centered, y_centered))
+    r2 = (1.0 - ss_res / ss_tot) if ss_tot > 0.0 else float("nan")
+    return params, r2
+
+
 def run_market_model_event_study(
     rbi_events: pd.DataFrame,
     returns: pd.DataFrame,
@@ -192,12 +205,24 @@ def run_market_model_event_study(
     ar_records: list[dict[str, Any]] = []
     car_records: list[dict[str, Any]] = []
     skipped_records: list[dict[str, Any]] = []
+
     meta_idx = bank_metadata.set_index("Bank")
+    bank_meta_cache = {
+        b: (str(meta_idx.at[b, "Sector"]), int(meta_idx.at[b, "Is_PSB"]), float(meta_idx.at[b, "CASA_Ratio_Pct"]))
+        for b in active_banks
+    }
+    mkt_arr = returns[MARKET_LABEL].to_numpy(dtype=float)
+    bank_arrs = {b: returns[b].to_numpy(dtype=float) for b in active_banks}
+    n_cal = len(trading_calendar)
 
     for _, event in rbi_events.iterrows():
         t = int(event["Aligned_Index"])
         event_date = pd.Timestamp(event["Date"])
         aligned_date = pd.Timestamp(event["Aligned_Date"])
+        decision = str(event["Decision"])
+        repo_chg = float(event["Repo_Change_bps"])
+        repo_after = float(event["Repo_Rate_After"])
+        stance = event.get("Policy_Stance", "")
 
         if t < abs(EST_START_OFFSET):
             skipped_records.append({
@@ -207,54 +232,49 @@ def run_market_model_event_study(
             })
             continue
 
-        # Slice [-130, -11] inclusive -> exactly 120 sessions
-        est_dates = trading_calendar[t + EST_START_OFFSET : t + EST_END_OFFSET + 1]
-        rel_to_date = {
-            rel: trading_calendar[t + rel]
-            for rel in EVENT_RELATIVE_DAYS
-            if 0 <= t + rel < len(trading_calendar)
-        }
-        nifty_est = returns.loc[est_dates, MARKET_LABEL]
+        e_start = t + EST_START_OFFSET
+        e_end = t + EST_END_OFFSET + 1  # -130 through -11 inclusive = 120 sessions
+        rm_est = mkt_arr[e_start:e_end]
+        rel_idx_pairs = [(rel, t + rel) for rel in EVENT_RELATIVE_DAYS if 0 <= t + rel < n_cal]
 
         for bank in active_banks:
-            pair_est = pd.concat(
-                [returns.loc[est_dates, bank].rename("Stock"), nifty_est.rename(MARKET_LABEL)],
-                axis=1,
-            ).dropna()
+            rb_arr = bank_arrs[bank]
+            rs_est = rb_arr[e_start:e_end]
+            valid_mask = np.isfinite(rs_est) & np.isfinite(rm_est)
+            n_est = int(valid_mask.sum())
 
-            if len(pair_est) != MIN_ESTIMATION_OBS:
+            if n_est != MIN_ESTIMATION_OBS:
                 skipped_records.append({
                     "Date": event_date,
                     "Bank": bank,
-                    "Reason": f"Only {len(pair_est)} complete estimation pairs; required {MIN_ESTIMATION_OBS}",
+                    "Reason": f"Only {n_est} complete estimation pairs; required {MIN_ESTIMATION_OBS}",
                 })
                 continue
 
-            X_est = sm.add_constant(pair_est[MARKET_LABEL], has_constant="add")
-            mm = sm.OLS(pair_est["Stock"], X_est).fit()
-            alpha_hat = float(mm.params["const"])
-            beta_hat = float(mm.params[MARKET_LABEL])
-            meta = meta_idx.loc[bank]
+            params, r2 = _fast_ols(rm_est[valid_mask, None], rs_est[valid_mask])
+            alpha_hat = float(params[0])
+            beta_hat = float(params[1])
+            sector, is_psb, casa_pct = bank_meta_cache[bank]
 
             ar_for_bank: dict[int, float] = {}
-            for rel, d in rel_to_date.items():
-                r_stock = returns.at[d, bank]
-                r_market = returns.at[d, MARKET_LABEL]
-                if pd.notna(r_stock) and pd.notna(r_market):
-                    ar_val = float(r_stock - (alpha_hat + beta_hat * r_market))
+            for rel, pos in rel_idx_pairs:
+                r_s = rb_arr[pos]
+                r_m = mkt_arr[pos]
+                if np.isfinite(r_s) and np.isfinite(r_m):
+                    ar_val = float(r_s - (alpha_hat + beta_hat * r_m))
                     ar_for_bank[rel] = ar_val
                     ar_records.append({
                         "Event_Date": event_date,
                         "Aligned_Date": aligned_date,
-                        "Decision": event["Decision"],
-                        "Repo_Change_bps": float(event["Repo_Change_bps"]),
+                        "Decision": decision,
+                        "Repo_Change_bps": repo_chg,
                         "Bank": bank,
-                        "Sector": meta["Sector"],
+                        "Sector": sector,
                         "Relative_Day": rel,
                         "AR": ar_val,
                         "Alpha_Market_Model": alpha_hat,
                         "Beta_Market_Model": beta_hat,
-                        "Estimation_N": len(pair_est),
+                        "Estimation_N": n_est,
                     })
 
             primary_complete = all(d in ar_for_bank for d in PRIMARY_CAR_DAYS)
@@ -265,21 +285,21 @@ def run_market_model_event_study(
                 car_records.append({
                     "Event_Date": event_date,
                     "Aligned_Date": aligned_date,
-                    "Decision": event["Decision"],
-                    "Repo_Change_bps": float(event["Repo_Change_bps"]),
-                    "Repo_Rate_After": float(event["Repo_Rate_After"]),
-                    "Policy_Stance": event.get("Policy_Stance", ""),
+                    "Decision": decision,
+                    "Repo_Change_bps": repo_chg,
+                    "Repo_Rate_After": repo_after,
+                    "Policy_Stance": stance,
                     "Bank": bank,
-                    "Sector": meta["Sector"],
-                    "Is_PSB": int(meta["Is_PSB"]),
-                    "CASA_Ratio_Pct": float(meta["CASA_Ratio_Pct"]),
+                    "Sector": sector,
+                    "Is_PSB": is_psb,
+                    "CASA_Ratio_Pct": casa_pct,
                     "CAR_m11": float(sum(ar_for_bank[d] for d in PRIMARY_CAR_DAYS)) if primary_complete else np.nan,
                     "CAR_05": float(sum(ar_for_bank[d] for d in ROBUST_CAR_DAYS)) if robust_complete else np.nan,
-                    "Estimation_N": len(pair_est),
+                    "Estimation_N": n_est,
                     "Complete_AAR_Window": chart_complete,
                     "Alpha_Market_Model": alpha_hat,
                     "Beta_Market_Model": beta_hat,
-                    "Est_R2": float(mm.rsquared),
+                    "Est_R2": r2,
                 })
 
     return pd.DataFrame(ar_records), pd.DataFrame(car_records), pd.DataFrame(skipped_records)
@@ -354,57 +374,72 @@ def run_fama_french_extension(
         info["aligned_max"] = valid_ff.index.max().date().isoformat()
 
     meta_idx = bank_metadata.set_index("Bank")
+    bank_meta_cache = {
+        b: (str(meta_idx.at[b, "Sector"]), int(meta_idx.at[b, "Is_PSB"]), float(meta_idx.at[b, "CASA_Ratio_Pct"]))
+        for b in active_banks
+    }
+    ff_mat = ff_daily[["MF", "SMB", "HML", "WML", "RF"]].to_numpy(dtype=float)
+    bank_arrs = {b: returns[b].to_numpy(dtype=float) for b in active_banks}
+    n_cal = len(trading_calendar)
+
     ff_records = []
     for _, event in rbi_events.iterrows():
         t = int(event["Aligned_Index"])
         event_date = pd.Timestamp(event["Date"])
-        if t < abs(EST_START_OFFSET) or t + 1 >= len(trading_calendar):
+        if t < abs(EST_START_OFFSET) or t + 1 >= n_cal:
             continue
-        est_dates = trading_calendar[t + EST_START_OFFSET : t + EST_END_OFFSET + 1]
-        win_dates = trading_calendar[t - 1 : t + 2]
+        e_start = t + EST_START_OFFSET
+        e_end = t + EST_END_OFFSET + 1
+        w_start = t - 1
+        w_end = t + 2
+
+        ff_est = ff_mat[e_start:e_end]
+        ff_win = ff_mat[w_start:w_end]
+        ff_est_ok = np.all(np.isfinite(ff_est), axis=1)
+        if ff_est_ok.sum() < 100 or not np.all(np.isfinite(ff_win)):
+            continue
 
         for bank in active_banks:
-            df_est = pd.DataFrame({
-                "Stock_Ex": returns.loc[est_dates, bank] - ff_daily.loc[est_dates, "RF"],
-                "MKT": ff_daily.loc[est_dates, "MF"],
-                "SMB": ff_daily.loc[est_dates, "SMB"],
-                "HML": ff_daily.loc[est_dates, "HML"],
-                "WML": ff_daily.loc[est_dates, "WML"],
-            }).dropna()
-            df_win = pd.DataFrame({
-                "Stock_Ex": returns.loc[win_dates, bank] - ff_daily.loc[win_dates, "RF"],
-                "MKT": ff_daily.loc[win_dates, "MF"],
-                "SMB": ff_daily.loc[win_dates, "SMB"],
-                "HML": ff_daily.loc[win_dates, "HML"],
-                "WML": ff_daily.loc[win_dates, "WML"],
-            }).dropna()
-            if len(df_est) < 100 or len(df_win) != 3:
+            rb_arr = bank_arrs[bank]
+            r_est = rb_arr[e_start:e_end]
+            r_win = rb_arr[w_start:w_end]
+            if not np.all(np.isfinite(r_win)):
+                continue
+            valid = ff_est_ok & np.isfinite(r_est)
+            n_est = int(valid.sum())
+            if n_est < 100:
                 continue
 
-            m_ff3 = sm.OLS(df_est["Stock_Ex"], sm.add_constant(df_est[["MKT", "SMB", "HML"]], has_constant="add")).fit()
-            ar_ff3 = df_win["Stock_Ex"] - m_ff3.predict(sm.add_constant(df_win[["MKT", "SMB", "HML"]], has_constant="add"))
+            y_est = r_est[valid] - ff_est[valid, 4]
+            y_win = r_win - ff_win[:, 4]
+            X3_est = ff_est[valid, :3]
+            X4_est = ff_est[valid, :4]
+            X3_win = ff_win[:, :3]
+            X4_win = ff_win[:, :4]
 
-            m_ff4 = sm.OLS(df_est["Stock_Ex"], sm.add_constant(df_est[["MKT", "SMB", "HML", "WML"]], has_constant="add")).fit()
-            ar_ff4 = df_win["Stock_Ex"] - m_ff4.predict(sm.add_constant(df_win[["MKT", "SMB", "HML", "WML"]], has_constant="add"))
+            p3, r2_ff3 = _fast_ols(X3_est, y_est)
+            p4, r2_ff4 = _fast_ols(X4_est, y_est)
+            ar3 = y_win - (p3[0] + X3_win @ p3[1:])
+            ar4 = y_win - (p4[0] + X4_win @ p4[1:])
 
-            meta = meta_idx.loc[bank]
+            sector, is_psb, casa_pct = bank_meta_cache[bank]
             ff_records.append({
                 "Event_Date": event_date,
-                "Decision": event["Decision"],
+                "Decision": str(event["Decision"]),
                 "Repo_Change_bps": float(event["Repo_Change_bps"]),
                 "Bank": bank,
-                "Sector": meta["Sector"],
-                "Is_PSB": int(meta["Is_PSB"]),
-                "CASA_Ratio_Pct": float(meta["CASA_Ratio_Pct"]),
-                "Estimation_N": int(len(df_est)),
-                "CAR_FF3_m11": float(ar_ff3.sum()),
-                "CAR_FF4_m11": float(ar_ff4.sum()),
-                "Beta_MKT_FF4": float(m_ff4.params["MKT"]),
-                "Loading_SMB": float(m_ff4.params["SMB"]),
-                "Loading_HML": float(m_ff4.params["HML"]),
-                "Loading_WML": float(m_ff4.params["WML"]),
-                "R2_FF3": float(m_ff3.rsquared),
-                "R2_FF4": float(m_ff4.rsquared),
+                "Sector": sector,
+                "Is_PSB": is_psb,
+                "CASA_Ratio_Pct": casa_pct,
+                "Estimation_N": n_est,
+                "CAR_FF3_m11": float(ar3.sum()),
+                "CAR_FF4_m11": float(ar4.sum()),
+                "Beta_MKT_FF4": float(p4[1]),
+                "Loading_SMB": float(p4[2]),
+                "Loading_HML": float(p4[3]),
+                "Loading_WML": float(p4[4]),
+                "R2_FF3": r2_ff3,
+                "R2_FF4": r2_ff4,
             })
 
     ff_car_df = pd.DataFrame(ff_records)
