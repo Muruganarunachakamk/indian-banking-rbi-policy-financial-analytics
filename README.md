@@ -125,7 +125,8 @@ cd indian-banking-rbi-policy-financial-analytics
 
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt      # Dashboard runtime (fast)
+pip install -r requirements-dev.txt  # Optional: Jupyter Notebook & pytest
 ```
 
 *(Optional — for M6 AI Treasury Desk):* copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and add your `GEMINI_API_KEY`, or export `GEMINI_API_KEY` as an environment variable.

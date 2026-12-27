@@ -1,22 +1,10 @@
-# Core data & quantitative analysis
+# Minimal, fast runtime dependencies for Streamlit Cloud deployment (app.py)
+# Notebook, plotting-for-paper, and test dependencies live in requirements-dev.txt
 numpy>=1.26.0
 pandas>=2.2.0
 scipy>=1.12.0
 statsmodels>=0.14.0
-scikit-learn>=1.4.0
-yfinance>=0.2.40
-
-# Visualization & interactive dashboard
-streamlit>=1.38.0
 plotly>=5.22.0
-matplotlib>=3.8.0
-seaborn>=0.13.0
-
-# AI Treasury Desk (M6 - optional; requires GEMINI_API_KEY)
+streamlit>=1.40.0
+yfinance>=0.2.40
 google-genai>=1.0.0
-
-# Notebook reproducibility & testing
-jupyter>=1.0.0
-nbconvert>=7.16.0
-ipykernel>=6.29.0
-pytest>=8.0.0

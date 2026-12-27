@@ -39,6 +39,8 @@ MOBILE_SAFE_CONFIG = {
     "responsive": True,
 }
 
+STYLE_VERSION = "2.1"
+
 BI_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
@@ -358,3 +360,7 @@ def apply_bi_theme(
         ),
     )
     return fig
+
+
+# Backward-compatibility alias to prevent ImportError during hot reloads
+TERMINAL_CSS = BI_CSS
