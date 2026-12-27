@@ -1,0 +1,6 @@
+,Metric,Before,After,Rows_Dropped,Action
+0,Price-matrix rows,2671,2671,0,No global date-row deletion; preserve the Nifty trading calendar.
+1,Non-positive price cells,0,0,0,Convert invalid price cells to missing; do not delete the full date row.
+2,Missing price cells,2125,2125,0,Retain missing cells; bank/event-specific checks handle incomplete pairs.
+3,Daily return rows on Nifty calendar,2665,2665,0,Use valid Nifty sessions as the common market calendar.
+4,Missing daily-return cells,2149,2143,0,Retain missing pairs; estimate each bank/event only when required observations are present.

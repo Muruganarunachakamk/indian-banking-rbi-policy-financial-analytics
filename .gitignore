@@ -1,0 +1,31 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Secrets & credentials
+.streamlit/secrets.toml
+secrets.toml
+*.key
+*.pem
+credentials.json
+
+# Jupyter & tooling
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+scratch/

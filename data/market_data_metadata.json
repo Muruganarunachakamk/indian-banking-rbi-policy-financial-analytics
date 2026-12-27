@@ -1,0 +1,12 @@
+{
+  "source": "Yahoo Finance via yfinance (auto_adjust=True)",
+  "price_start": "2016-03-01",
+  "price_end_exclusive": "2026-12-28",
+  "retrieved_at_ist": "2026-12-27 12:47:58 IST",
+  "data_cutoff": "2026-12-24",
+  "total_rows": 2671,
+  "active_bank_count": 31,
+  "unavailable_tickers": [],
+  "bulk_error": null,
+  "load_mode": "live"
+}

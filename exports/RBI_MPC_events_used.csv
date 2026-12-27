@@ -1,0 +1,64 @@
+,Date,Repo_Rate_After,Repo_Change_bps,SDF_Rate,Reverse_Repo_Rate,MSF_Rate,RBI_Source,Decision,Policy_Stance
+0,2016-10-04,6.25,-25,,5.75,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+1,2016-12-07,6.25,0,,5.75,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+2,2017-02-08,6.25,0,,5.75,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+3,2017-04-06,6.25,0,,6.0,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+4,2017-06-07,6.25,0,,6.0,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+5,2017-08-02,6.0,-25,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+6,2017-10-04,6.0,0,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+7,2017-12-06,6.0,0,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+8,2018-02-07,6.0,0,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+9,2018-04-05,6.0,0,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+10,2018-06-06,6.25,25,,6.0,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Neutral
+11,2018-08-01,6.5,25,,6.25,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Neutral
+12,2018-10-05,6.5,0,,6.25,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Calibrated tightening
+13,2018-12-05,6.5,0,,6.25,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Calibrated tightening
+14,2019-02-07,6.25,-25,,6.0,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+15,2019-04-04,6.0,-25,,5.75,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+16,2019-06-06,5.75,-25,,5.5,6.0,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+17,2019-08-07,5.4,-35,,5.15,5.65,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+18,2019-10-04,5.15,-25,,4.9,5.4,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+19,2019-12-05,5.15,0,,4.9,5.4,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+20,2020-02-06,5.15,0,,4.9,5.4,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+21,2020-03-27,4.4,-75,,4.0,4.65,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+22,2020-05-22,4.0,-40,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+23,2020-08-06,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+24,2020-10-09,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+25,2020-12-04,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+26,2021-02-05,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+27,2021-04-07,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+28,2021-06-04,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+29,2021-08-06,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+30,2021-10-08,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+31,2021-12-08,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+32,2022-02-10,4.0,0,,3.35,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Accommodative
+33,2022-04-08,4.0,0,3.75,,4.25,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+34,2022-05-04,4.4,40,4.15,,4.65,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+35,2022-06-08,4.9,50,4.65,,5.15,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+36,2022-08-05,5.4,50,5.15,,5.65,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+37,2022-09-30,5.9,50,5.65,,6.15,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+38,2022-12-07,6.25,35,6.0,,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+39,2023-02-08,6.5,25,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hike,Withdrawal of accommodation
+40,2023-04-06,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+41,2023-06-08,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+42,2023-08-10,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+43,2023-10-06,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+44,2023-12-08,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+45,2024-02-08,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+46,2024-04-05,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+47,2024-06-07,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+48,2024-08-08,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Withdrawal of accommodation
+49,2024-10-09,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+50,2024-12-06,6.5,0,6.25,,6.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+51,2025-02-07,6.25,-25,6.0,,6.5,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+52,2025-04-09,6.0,-25,5.75,,6.25,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Accommodative
+53,2025-06-06,5.5,-50,5.25,,5.75,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+54,2025-08-06,5.5,0,5.25,,5.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+55,2025-10-01,5.5,0,5.25,,5.75,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+56,2025-12-05,5.25,-25,5.0,,5.5,https://measure.thisindianlife.today/data/rates-mpc/,Cut,Neutral
+57,2026-02-06,5.25,0,5.0,,5.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+58,2026-04-08,5.25,0,5.0,,5.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+59,2026-06-05,5.25,0,5.0,,5.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+60,2026-08-05,5.25,0,5.0,,5.5,https://measure.thisindianlife.today/data/rates-mpc/,Hold,Neutral
+61,2026-10-07,5.5,25,5.25,,5.75,https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63742,Hike,Calibrated tightening
+62,2026-12-04,6.0,50,5.75,,6.25,https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64116,Hike,Calibrated tightening
